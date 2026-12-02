@@ -1,6 +1,10 @@
 name: Generar APK MisFinanzas
 
-"on": [workflow_dispatch]
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
 
 jobs:
   build:
@@ -57,4 +61,3 @@ jobs:
         with:
           name: MisFinanzas
           path: MisFinanzas.apk
-
