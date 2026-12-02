@@ -1,1 +1,62 @@
 
+name: Generar APK MisFinanzas
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Preparar aplicacion
+        run: |
+          mkdir -p www
+          cp index.html style.css app.js manifest.json sw.js www/
+          cp -r icons www/
+
+      - name: Instalar Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install -D @capacitor/cli@7
+
+      - name: Configurar aplicacion Android
+        run: |
+          npx cap init "MisFinanzas" com.misfinanzas.app --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Compilar APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Preparar APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk MisFinanzas.apk
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MisFinanzas
+          path: MisFinanzas.apk
+
